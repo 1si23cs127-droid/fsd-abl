@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Whiteboard - {{ room_name }}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <div class="navbar">
+        <div class="navbar-left">
+            <h1><i class="fas fa-paint-brush"></i> Whiteboard</h1>
+            <span class="room-info">
+                <strong>{{ room_name }}</strong> 
+                <span class="room-id">(ID: {{ room_id }})</span>
+            </span>
+        </div>
+        <div class="navbar-center">
+            <span class="user-status"><i class="fas fa-circle user-online"></i> <span id="user-count">1</span> online</span>
+        </div>
+        <div class="navbar-right">
+            <button class="btn-small" id="btn-download" title="Download as Image">
+                <i class="fas fa-download"></i>
+            </button>
+            <button class="btn-small" id="btn-logout" title="Leave Room">
+                <i class="fas fa-sign-out-alt"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="toolbar">
+            <div class="tool-group">
+                <label for="brush-size">Brush Size:</label>
+                <input type="range" id="brush-size" min="1" max="20" value="3">
+                <span id="size-display">3px</span>
+            </div>
+
+            <div class="tool-group">
+                <label for="brush-color">Color:</label>
+                <input type="color" id="brush-color" value="#000000">
+            </div>
+
+            <div class="tool-group">
+                <button id="btn-eraser" class="tool-btn">
+                    <i class="fas fa-eraser"></i> Eraser
+                </button>
+                <button id="btn-pen" class="tool-btn active">
+                    <i class="fas fa-pen"></i> Pen
+                </button>
+            </div>
+
+            <div class="tool-group">
+                <button id="btn-undo" class="tool-btn">
+                    <i class="fas fa-undo"></i> Undo
+                </button>
+                <button id="btn-clear" class="tool-btn danger">
+                    <i class="fas fa-trash"></i> Clear All
+                </button>
+            </div>
+
+            <div class="tool-group">
+                <label for="username">Your Name:</label>
+                <input type="text" id="username" placeholder="Enter your name" maxlength="20" value="User">
+            </div>
+        </div>
+
+        <div class="canvas-container">
+            <canvas id="board"></canvas>
+        </div>
+
+        <div class="notification-area" id="notification-area"></div>
+    </div>
+
+    {% load static %}
+    <script src="{% static 'js/whiteboard.js' %}"></script>
+    <script>
+        window.roomId = '{{ room_id }}';
+        const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const socketUrl = wsProtocol + '//' + window.location.host + '/ws/board/' + window.roomId + '/';
+        
+        // Logout button
+        document.getElementById('btn-logout').addEventListener('click', function() {
+            if (confirm('Are you sure you want to leave this room?')) {
+                window.location.href = '{% url "logout_room" %}';
+            }
+        });
+    </script>
+</body>
+</html>
+
